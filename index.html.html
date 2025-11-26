@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Образовательные материалы</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFD166;
+            --dark: #1A535C;
+            --light: #FFF9F9;
+            --purple: #9B5DE5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            /* Чистый розово-белый градиент — без текстуры! */
+            background: linear-gradient(140deg, #fffafa 0%, #ffeef0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .search-box {
+            margin: 20px auto 40px;
+            max-width: 600px;
+        }
+        
+        #search-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        #search-input:focus {
+            border-color: var(--primary);
+        }
+        
+        .category {
+            margin-bottom: 60px;
+        }
+        
+        .category-title {
+            font-size: 2rem;
+            margin: 40px 0 30px;
+            color: var(--dark);
+            text-align: center;
+            position: relative;
+        }
+        
+        .category-title:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to right, var(--secondary), var(--purple));
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        @media (max-width: 992px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(100, 200, 220, 0.25);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(100, 200, 220, 0.35);
+        }
+        
+        .product-icon {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+        }
+
+        .product-icon i {
+            font-size: 4rem;
+            color: white;
+        }
+
+        .product-info {
+            padding: 16px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-weight: 600;
+            line-height: 1.3;
+            min-height: 52px;
+        }
+        
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-top: auto;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .product-modal-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+            text-align: center;
+        }
+
+        .product-modal-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .product-modal-description {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        .btn-buy {
+            display: inline-block;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .btn-buy:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(100,200,220,0.4);
+        }
+        
+        .empty-courses {
+            text-align: center;
+            padding: 40px;
+            font-style: italic;
+            color: #777;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 60px;
+        }
+        
+        .footer-links {
+            margin-bottom: 15px;
+        }
+        
+        .footer-links a {
+            color: var(--accent);
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 600;
+        }
+        
+        .offer-text {
+            text-align: justify;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        
+        .offer-checkbox {
+            display: flex;
+            align-items: flex-start;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .offer-checkbox input {
+            margin-right: 12px;
+            margin-top: 4px;
+        }
+
+        #pay-button {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>EnglishPro</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Материалы и курсы по английскому языку</h1>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Поиск по материалам...">
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="category" id="materials">
+            <h2 class="category-title">Материалы для подготовки к ЕГЭ</h2>
+            <div class="products-grid" id="materials-grid">
+                <div class="product-card" onclick="openProductModal(1)">
+                    <div class="product-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">10 образцов выполнения задания 3 устной части ЕГЭ</div>
+                        <div class="product-price">799 ₽</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="openProductModal(2)">
+                    <div class="product-icon">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">10 образцов выполнения задания 4 устной части ЕГЭ</div>
+                        <div class="product-price">799 ₽</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="openProductModal(3)">
+                    <div class="product-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">Рабочий лист для подготовки к ЕГЭ: Russian Writers</div>
+                        <div class="product-price">199 ₽</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="openProductModal(4)">
+                    <div class="product-icon">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">Рабочий лист для подготовки к ЕГЭ: Travelling</div>
+                        <div class="product-price">199 ₽</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category" id="courses">
+            <h2 class="category-title">Курсы</h2>
+            <div class="products-grid" id="courses-grid">
+                <div class="empty-courses">
+                    <p>Видеокурсы скоро появятся! Следите за обновлениями.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#" onclick="showOffer(); return false;">Договор-оферта</a>
+            </div>
+            <p>&copy; 2025 EnglishPro</p>
+        </div>
+    </footer>
+
+    <!-- Модальное окно товара -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProductModal()">&times;</span>
+            <div id="modal-icon" class="product-modal-icon"></div>
+            <h2 id="modal-title" class="product-modal-title"></h2>
+            <div id="modal-price" class="product-modal-price"></div>
+            <div id="modal-description" class="product-modal-description"></div>
+            <a id="modal-buy-btn" href="#" class="btn-buy" onclick="buyProduct(event)">Купить</a>
+        </div>
+    </div>
+
+    <!-- Модальное окно оферты -->
+    <div id="offer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeOfferModal()">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 20px;">Договор-оферта</h2>
+            <div class="offer-text">
+                <p><strong>Публичный договор-оферта на оказание услуг</strong></p>
+                <p>Медведева Ольга Александровна, именуемый в дальнейшем «Исполнитель», публикует настоящий договор, являющийся публичной офертой в соответствии со ст. 437 ГК РФ, в отношении любых физических лиц, именуемых в дальнейшем «Заказчик», о нижеследующем:</p>
+                <p><strong>1. Предмет договора</strong><br>Исполнитель обязуется предоставить Заказчику доступ к цифровым образовательным материалам (электронные файлы в форматах PDF, DOC и др.), а Заказчик обязуется оплатить указанные материалы.</p>
+                <p><strong>2. Стоимость и оплата</strong><br>Стоимость материалов указана на сайте. Оплата производится полностью до получения доступа к материалам через платёжную систему ЮKassa. Комиссия платежной системы включена в стоимость.</p>
+                <p><strong>3. Порядок оказания услуг</strong><br>После успешной оплаты Заказчику предоставляется ссылка на скачивание материалов. Доступ предоставляется бессрочно. Материалы предназначены исключительно для личного использования.</p>
+                <p><strong>4. Права и обязанности сторон</strong><br>Заказчик не вправе распространять, публиковать или передавать материалы третьим лицам. Исполнитель гарантирует качество материалов и соответствие описанию.</p>
+                <p><strong>5. Ответственность</strong><br>Исполнитель не несёт ответственности за невозможность использования материалов по причинам, не зависящим от него (технические сбои, действия третьих лиц).</p>
+                <p><strong>6. Прочие условия</strong><br>Настоящий договор регулируется законодательством РФ. Все споры разрешаются путём переговоров. Место заключения договора — г. Москва.</p>
+                <p>Настоящая оферта действует бессрочно с момента размещения на сайте. Заказчик считается присоединившимся к оферте с момента совершения оплаты.</p>
+            </div>
+            <div class="offer-checkbox">
+                <input type="checkbox" id="agree-offer">
+                <label for="agree-offer">Я ознакомлен(а) с условиями договора-оферты и безоговорочно принимаю их. Согласен(а) с тем, что оплата является акцептом оферты.</label>
+            </div>
+            <div id="pay-button">
+                <a href="#" class="btn-buy" id="proceed-to-payment">Оплатить</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const icons = {
+            1: "fas fa-comments",
+            2: "fas fa-images",
+            3: "fas fa-book",
+            4: "fas fa-globe-americas"
+        };
+
+        const products = {
+            1: {
+                title: "10 образцов выполнения задания 3 устной части ЕГЭ",
+                price: "799 ₽",
+                description: `10 тщательно проработанных образцов интервью по ключевым темам экзамена: Career, History, Environmental Protection, Art, Music, Books, Science, Technology, Sport, Travelling.\nКаждый пример демонстрирует структуру, лексику и стиль, полностью соответствующие требованиям ФИПИ, — именно так должен выглядеть высокобалльный ответ.\n\nЭтот материал поможет вам:\n— увидеть готовые модели и опереться на них при подготовке;\n— расширить словарный запас и идеи по каждой теме;\n— повысить уверенность и выйти на новый уровень выполнения задания № 4.\n\nИспользуйте этот PDF как надёжный навигатор — и подойдите к экзамену на максимум своих возможностей.`,
+                paymentLink: "<!-- ВСТАВЬТЕ ССЫЛКУ ИЗ ЮKASSA ДЛЯ ТОВАРА 1 -->"
+            },
+            2: {
+                title: "10 образцов выполнения задания 4 устной части ЕГЭ",
+                price: "799 ₽",
+                description: `10 подготовленных образцов выполнения задания № 4, где требуется описать две фотографии, сравнить их и объяснить, почему они подходят для темы школьного проекта.\nКаждый вариант демонстрирует логичную структуру ответа, удачные связки, примеры анализа плюсов и минусов представленных явлений, профессий или ситуаций.\n\nМатериалы полностью соответствуют требованиям ФИПИ и показывают, как уверенно и грамотно выстраивать сравнение, формулировать аргументы и делать обоснованный выбор.\n\nИспользуя эти образцы, вы сможете улучшить свои собственные ответы, расширить словарный запас и лучше понять, какие формулировки помогают набрать высокий балл.`,
+                paymentLink: "<!-- ВСТАВЬТЕ ССЫЛКУ ИЗ ЮKASSA ДЛЯ ТОВАРА 2 -->"
+            },
+            3: {
+                title: "Рабочий лист для подготовки к ЕГЭ: Russian Writers",
+                price: "199 ₽",
+                description: `Это компактный и продуманный инструмент для быстрой и эффективной подготовки к ЕГЭ по английскому языку. Содержит ответы на все задания и образцы устных высказываний. Он объединяет лексические, грамматические, письменные и устные задания в единую логичную систему, позволяя отрабатывать экзаменационные форматы через материал о русской литературе. Ученики получают возможность расширить словарный запас, закрепить ключевые грамматические конструкции, научиться аргументировать своё мнение и уверенно выполнять продуктивные задания ЕГЭ. Лист удобен для уроков, самостоятельной и дистанционной подготовки, доступен в печатном и редактируемом форматах и помогает в короткие сроки поднять уровень выполнения заданий до стабильного высокого результата.`,
+                paymentLink: "<!-- ВСТАВЬТЕ ССЫЛКУ ИЗ ЮKASSA ДЛЯ ТОВАРА 4 -->"
+            },
+            4: {
+                title: "Рабочий лист для подготовки к ЕГЭ: Travelling",
+                price: "199 ₽",
+                description: `Рабочий лист “Travelling” создан для старшеклассников, которым нужно подтянуть английский язык именно в формате ЕГЭ. Материал построен вокруг темы путешествий и включает задания, которые постепенно вовлекают ученика в работу с лексикой, контекстом, словообразованием, письмом и устной речью. Через практические упражнения школьники учатся уверенно использовать тематические выражения, формулировать развернутые ответы, говорить о фотографиях и свободно обсуждать собственный опыт путешествий. В комплект входят готовые ответы и образцы выполнения, что делает подготовку прозрачной и удобной. Рабочий лист можно применять на занятиях или при самостоятельном изучении — он помогает системно повторить тему, повысить языковую грамотность и уверенно подойти к экзаменационным заданиям.`,
+                paymentLink: "<!-- ВСТАВЬТЕ ССЫЛКУ ИЗ ЮKASSA ДЛЯ ТОВАРА 5 -->"
+            }
+        };
+
+        let currentProductId = null;
+
+        function openProductModal(id) {
+            const product = products[id];
+            document.getElementById('modal-icon').className = 'product-modal-icon ' + icons[id];
+            document.getElementById('modal-title').textContent = product.title;
+            document.getElementById('modal-price').textContent = product.price;
+            document.getElementById('modal-description').textContent = product.description;
+            currentProductId = id;
+            document.getElementById('product-modal').style.display = 'block';
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').style.display = 'none';
+        }
+
+        function buyProduct(event) {
+            event.preventDefault();
+            document.getElementById('agree-offer').checked = false;
+            document.getElementById('pay-button').style.display = 'none';
+            document.getElementById('offer-modal').style.display = 'block';
+        }
+
+        // Показ кнопки "Оплатить" только после согласия
+        document.getElementById('agree-offer').addEventListener('change', function() {
+            const payButton = document.getElementById('pay-button');
+            const payLink = document.getElementById('proceed-to-payment');
+            if (this.checked && currentProductId) {
+                payButton.style.display = 'block';
+                payLink.href = products[currentProductId].paymentLink;
+                payLink.onclick = function(e) {
+                    e.preventDefault();
+                    window.open(this.href, '_blank');
+                    closeOfferModal();
+                };
+            } else {
+                payButton.style.display = 'none';
+            }
+        });
+
+        document.getElementById('search-input').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach((card, index) => {
+                const id = index + 1;
+                if (products[id]) {
+                    const name = products[id].title.toLowerCase();
+                    const desc = products[id].description.toLowerCase();
+                    card.style.display = (name.includes(query) || desc.includes(query)) ? 'flex' : 'none';
+                }
+            });
+        });
+
+        function showOffer() {
+            // Для кнопки в футере — открываем оферту без привязки к товару
+            currentProductId = null;
+            document.getElementById('agree-offer').checked = false;
+            document.getElementById('pay-button').style.display = 'none';
+            document.getElementById('offer-modal').style.display = 'block';
+        }
+
+        function closeOfferModal() {
+            document.getElementById('offer-modal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const productModal = document.getElementById('product-modal');
+            const offerModal = document.getElementById('offer-modal');
+            if (event.target === productModal) closeProductModal();
+            if (event.target === offerModal) closeOfferModal();
+        }
+    </script>
+</body>
+</html>
